@@ -104,10 +104,44 @@ Newest entries at the bottom. Fill in "Related Git commit or Pull Request" with 
 **Model / method:** `src/features/red_flags.py` (20 features), `src/models/xgb.py` – ColumnTransformer(TF-IDF [+ red flags]) → XGBoost; `src/training/train_xgb.py` compares (1) Week 3 baseline, (2) XGBoost on text only, (3) XGBoost on text + red flags.
 **Parameters:** XGBoost 400 trees, max_depth 6, learning rate 0.1, subsample 0.8, colsample_bytree 0.5, scale_pos_weight = #real / #fake in train, eval_metric aucpr, tree_method hist; keyword lists in `configs/config.yaml`.
 **Changes made:** Red-flag features with readable labels for the app; XGBoost pipeline; ablation script; `predict_posting()` now lists the red flags found; 11 new unit tests.
-**Results:** *Copy from notebook 04 section 6: P / R / F1 / PR-AUC for the three models; red flags among the top 20 features; scams fixed by red flags.*
-**Interpretation:** *Did red flags help (compare models 2 and 3)? Which flags matter most (figures 12 and 15)?*
+**Results:** Run on 2026-11-13 (`python -m src.training.train_xgb`), validation set 2,379 postings / 107 fake, F1-best thresholds: Week 3 baseline P 0.906 / R 0.720 / F1 0.802 / PR-AUC 0.841 (77 caught, 8 false alarms); XGBoost text only P 0.881 / R 0.692 / F1 0.775 / PR-AUC 0.823 (74 caught, 10 false alarms); XGBoost text + red flags P 0.756 / R 0.841 / F1 0.796 / PR-AUC **0.854** (90 caught, 17 missed, 29 false alarms).
+**Interpretation:** Hypothesis confirmed – red flags improve XGBoost on every main score (F1 +0.021, PR-AUC +0.031, 16 more scams caught). XGBoost on text alone is slightly worse than Logistic Regression, so the gain comes from the red flags. The cost is more false alarms (29 vs 8 for the baseline).
 **Problems encountered:** Messaging-app and crypto words are rare in 2012–2014 postings, so the model has little chance to learn them; they matter for the 2026 test set.
-**Next step:** Week 5 – imbalance handling (class weights vs SMOTE) and hyperparameter tuning with 5-fold CV.
+**Next step:** Imbalance handling (class weights vs SMOTE) and hyperparameter tuning with 5-fold CV.
+**Related Git commit or Pull Request:** 453a5c2, f017b8f, 3ed01e5 (Diksha, committed from Arti's laptop)
+
+---
+
+## Entry 07 – Week 7 – Reproducing the pipeline on a clean machine
+
+**Date:** 2026-11-13
+**Objective / research question:** Can another team member reproduce the Week 3 baseline exactly from the repository?
+**Hypothesis:** With the fixed seed (42) and the stratified split, a clean clone gives identical numbers.
+**Dataset and version:** EMSCAD CSV in `data/raw/`; split re-created with `make_splits(preprocess(load_emscad()))`.
+**Model / method:** `python -m src.training.train_baseline` on Arti's clean clone (outside cloud-synced folders).
+**Parameters:** As in `configs/config.yaml` (TF-IDF 1–2-grams, LR balanced class weights).
+**Changes made:** All Week 3–4 code merged through reviewed pull requests; results files committed.
+**Results:** 17,880 rows → 2,020 duplicates removed → 15,860 (713 fake, 4.50%); LR at threshold 0.738: P 0.906 / R 0.720 / F1 0.802 / PR-AUC 0.841 – identical to Week 3. Test suite: 15 tests passed before the remaining pull requests.
+**Interpretation:** The pipeline is reproducible across machines.
+**Problems encountered:** A project folder inside OneDrive broke Git; running files with the VS Code ▶ button fails (`No module named 'src'`) – always use `python -m ...` from the project root.
+**Next step:** Merge the remaining pull requests and run the full test suite on main.
+**Related Git commit or Pull Request:** 0c03ecd, 86fa794, 356d743, b6a7566, 94db3da
+
+---
+
+## Entry 08 – Week 8 – Threshold trade-off and missed-scam analysis
+
+**Date:** 2026-11-20
+**Objective / research question:** Can the 29 false alarms of red flags + XGBoost be reduced by choosing a different threshold, and which scams are still missed?
+**Hypothesis:** A higher threshold will cut false alarms but lose scams; the remaining misses look like legitimate postings.
+**Dataset and version:** Week 7 validation predictions (`results/predictions/val_xgb_predictions.csv`).
+**Model / method:** `python -m src.evaluation.threshold_analysis` – threshold table, operating point (recall ≥ 0.80 with fewest false alarms), overlap of missed scams between baseline and red flags + XGBoost, profile of missed vs caught scams.
+**Parameters:** Thresholds 0.1–0.7; minimum recall 0.80.
+**Changes made:** `src/evaluation/threshold_analysis.py` with unit tests.
+**Results:** Threshold 0.274 → 90 caught, 17 missed, 29 false alarms (F1 0.796); threshold 0.5 → 78 caught, 29 missed, 21 false alarms (F1 0.757). Raising the threshold removes 8 false alarms but loses 12 scams. *Add the full table, operating point and missed-scam overlap from the script output.*
+**Interpretation:** A higher threshold alone is not a good fix; false alarms must be reduced by tuning the model or improving features.
+**Problems encountered:** Narinder could not push until she was added as a repository collaborator.
+**Next step:** XGBoost tuning with 5-fold CV (Diksha) and imbalance comparison (Arti); report both in Week 9.
 **Related Git commit or Pull Request:** *#…*
 
 ---
