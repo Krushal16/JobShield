@@ -70,7 +70,8 @@ def predict_posting(title="", company_profile="", description="", requirements="
                     model_bundle=None, model="baseline", top_n=5):
     """Return the fake probability, label, risk level, red flags found and (for LR) the words behind it."""
     bundle = model_bundle or load_model(model=model)
-    pipe, threshold, kind = bundle["model"], bundle["threshold"], bundle.get("kind", "baseline")
+    pipe, threshold = bundle["model"], bundle["threshold"]
+    kind = bundle.get("kind") or bundle.get("metadata", {}).get("kind", "baseline")   # save_model stores it in metadata
     df = posting_frame(title, company_profile, description, requirements, benefits,
                        has_company_logo, telecommuting, has_questions, salary_range)
     text_col = load_config()["text_column"]
