@@ -1,0 +1,26 @@
+feature,source,importance
+maximize,word,0.02616
+quality candidate,word,0.02567
+encouraged,word,0.02347
+candidate encouraged,word,0.01849
+engineering design,word,0.0181
+accion,word,0.01783
+cultural professional,word,0.01571
+validation,word,0.01444
+new exciting,word,0.01355
+duty assigned,word,0.01354
+supply,word,0.01219
+hired,word,0.0119
+biotechnology,word,0.01144
+owner,word,0.01136
+leveraging career,word,0.01107
+created,word,0.01064
+product service,word,0.01033
+income,word,0.00914
+contracting,word,0.00882
+html,word,0.00817
+missing_company_profile,red flag,0.00789
+easily,word,0.00785
+excuse,word,0.00771
+integrated,word,0.00768
+rapidly,word,0.00755
