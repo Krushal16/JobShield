@@ -1,0 +1,11 @@
+model,imbalance,threshold,precision,recall,f1,pr_auc,caught,missed,false_alarms
+TF-IDF + Logistic Regression,none,0.5,1.0,0.271,0.426,0.818,29,78,0
+TF-IDF + Logistic Regression,none,0.164,0.875,0.72,0.79,0.818,77,30,11
+TF-IDF + Logistic Regression,class_weight,0.5,0.696,0.813,0.75,0.841,87,20,38
+TF-IDF + Logistic Regression,class_weight,0.738,0.906,0.72,0.802,0.841,77,30,8
+TF-IDF + Logistic Regression,smote,0.5,0.778,0.785,0.781,0.845,84,23,24
+TF-IDF + Logistic Regression,smote,0.718,0.928,0.72,0.811,0.845,77,30,6
+TF-IDF + red flags + XGBoost,none,0.5,0.887,0.664,0.759,0.857,71,36,9
+TF-IDF + red flags + XGBoost,none,0.202,0.857,0.785,0.82,0.857,84,23,14
+TF-IDF + red flags + XGBoost,scale_pos_weight,0.5,0.788,0.729,0.757,0.854,78,29,21
+TF-IDF + red flags + XGBoost,scale_pos_weight,0.274,0.756,0.841,0.796,0.854,90,17,29
