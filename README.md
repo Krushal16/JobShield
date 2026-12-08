@@ -63,7 +63,7 @@ Anything that is *learned* from data (TF-IDF vocabulary, scalers, SMOTE) is fitt
 | Classical | TF-IDF + red-flag features + XGBoost; class weights / SMOTE; 5-fold CV tuning | 4–5 |
 | Transformer | Fine-tuned DistilBERT (Hugging Face) on `text_bert` | 6 |
 | Explainability | SHAP (XGBoost), LIME (DistilBERT) | 8 |
-| Application | Streamlit app (Check a Posting, Live Feed, Model Insights) on Hugging Face Spaces | 9–10 |
+| Application | Streamlit **Check a Posting** page: risk level, warning signs found, and the reasons (word weights or SHAP) | 9–11 |
 
 **Evaluation metrics** (`src/evaluation/metrics.py`): precision, recall, F1 and PR-AUC for the fraudulent class
 (main), ROC-AUC and accuracy for reference. Accuracy alone is misleading: predicting "real" for everything is about 95% accurate.
@@ -124,7 +124,15 @@ Google Colab: `!git clone https://github.com/Krushal16/JobShield.git`, `%cd JobS
 3. Run `notebooks/02_preprocessing.ipynb` → `data/interim/emscad_clean.csv` and `data/processed/{train,val,test}.csv`.
 4. Run `notebooks/03_baseline_model.ipynb` (or `python -m src.training.train_baseline`) → Week 3 baselines.
 5. Run `notebooks/04_red_flags_xgboost.ipynb` (or `python -m src.training.train_xgb`) → red-flag analysis and XGBoost comparison.
-6. Run the tests: `pytest tests/` (XGBoost tests are skipped if `xgboost` is not installed).
+6. Tuning and imbalance: `python -m src.training.tune_xgb --folds 3 --save` (saves `models/final/xgb_tuned.joblib`) and `python -m src.training.compare_imbalance`.
+7. Analysis: `python -m src.evaluation.threshold_analysis` (threshold trade-off, missed scams) and `python -m src.evaluation.explain_xgb` (SHAP explanations).
+8. Final evaluation (test set, scored once): `python -m src.evaluation.final_evaluation` → `results/experiments/final_results.md`.
+9. 2026 drift check: save the team sheet as `data/external/2026_test_set.csv`, then `python -m src.evaluation.evaluate_2026`.
+10. App: `pip install streamlit` then `streamlit run app/streamlit_app.py` → the **Check a Posting** page at http://localhost:8501.
+11. Run the tests: `pytest tests/` (XGBoost tests are skipped if `xgboost` is not installed).
+
+Always run from the project root with `python -m ...` (the VS Code ▶ button gives `No module named 'src'`).
+XGBoost training prints nothing while it works (10–30 minutes on a laptop) – do not interrupt it.
 
 ## 8. Models and large files
 Trained models are saved to `models/final/` and are **not** committed to Git. Final models will be published on
@@ -140,8 +148,23 @@ All scores are on the **validation set** (2,379 postings, 107 fake). The test se
 | TF-IDF + Naive Bayes | 0.962 (F1-best) | 0.876 | 0.729 | 0.796 | 0.806 |
 | TF-IDF + Logistic Regression | 0.50 | 0.696 | 0.813 | 0.750 | 0.841 |
 | **TF-IDF + Logistic Regression** | **0.738 (F1-best)** | **0.906** | **0.720** | **0.802** | **0.841** |
-| TF-IDF + XGBoost | Week 4 | | | | |
-| TF-IDF + red flags + XGBoost | Week 4 | | | | |
+| TF-IDF + XGBoost (text only) | 0.613 (F1-best) | 0.881 | 0.692 | 0.775 | 0.823 |
+| TF-IDF + red flags + XGBoost | 0.274 (F1-best) | 0.756 | 0.841 | 0.796 | 0.854 |
+
+Red flags + XGBoost catches 90 of 107 fake validation postings (baseline: 77) with 29 false alarms (baseline: 8).
+On a second machine the same XGBoost run gave PR-AUC 0.843 (threshold 0.579) while Logistic Regression was identical –
+see research log entry 09.
+
+### Final test-set results
+Model and threshold chosen on validation only (recall ≥ 0.80 with the fewest false alarms), then scored once on the test set
+(2,379 postings). *Paste the table from `results/experiments/final_results.md` here.*
+
+### Key findings
+- **Warning signs:** scam-style titles (8.1×), no company profile (7.9×) and no logo (7.1×) mark fake postings most strongly;
+  urgent wording and exclamation marks carry no signal (research log entry 10).
+- **Dataset drift:** messaging-app contact appears in 208 training postings and none are fake; modern WhatsApp/crypto scams
+  cannot be learned from 2012–2014 data. The 2026 test set measures the drop.
+- **Missed scams** imitate ordinary jobs: data entry/administration, real-sounding engineering titles and multi-level marketing.
 
 Data after cleaning: 17,880 postings → 2,020 exact duplicates removed → 15,860 (713 fake, 4.5%); split 11,102 / 2,379 / 2,379.
 TF-IDF search (5-fold CV on train): 1–2-grams PR-AUC 0.870 vs 0.840 for single words.
