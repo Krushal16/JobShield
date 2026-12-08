@@ -1,0 +1,26 @@
+feature,source,mean_abs_shap,direction
+company_profile_words,red flag,0.8509,towards real
+no_company_logo,red flag,0.4143,towards real
+experience,word,0.238,towards real
+caps_ratio,red flag,0.2316,towards real
+growing,word,0.2219,towards real
+missing_company_profile,red flag,0.2209,towards fake
+industry,word,0.2179,towards real
+service,word,0.1666,towards real
+missing_salary_range,red flag,0.1567,towards real
+description_words,red flag,0.1502,towards real
+right,word,0.1478,towards real
+english,word,0.1471,towards real
+encouraged,word,0.132,towards real
+link urltoken,word,0.1316,towards real
+engineering,word,0.1293,towards real
+new,word,0.1256,towards real
+digital,word,0.1253,towards real
+leveraging career,word,0.117,towards real
+administrative,word,0.1145,towards real
+assistant,word,0.1113,towards real
+client,word,0.1078,towards real
+successful,word,0.1063,towards real
+entry,word,0.1049,towards real
+earn,word,0.1043,towards real
+offshore,word,0.1034,towards fake

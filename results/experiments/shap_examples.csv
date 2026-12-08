@@ -1,0 +1,16 @@
+example,job_id,title,prob_fake,feature,source,shap
+caught scam,7481,Operating Room RN  ,1.0,link urltoken,word,3.077
+caught scam,7481,Operating Room RN  ,1.0,money,word,1.296
+caught scam,7481,Operating Room RN  ,1.0,link,word,1.026
+caught scam,7481,Operating Room RN  ,1.0,using link,word,1.024
+caught scam,7481,Operating Room RN  ,1.0,company_profile_words,red flag,1.023
+missed scam,9139,Front-End/JavaScript Engineer,0.0,web,word,-0.805
+missed scam,9139,Front-End/JavaScript Engineer,0.0,right,word,-0.642
+missed scam,9139,Front-End/JavaScript Engineer,0.0,sql,word,-0.622
+missed scam,9139,Front-End/JavaScript Engineer,0.0,user,word,-0.477
+missed scam,9139,Front-End/JavaScript Engineer,0.0,company_profile_words,red flag,0.473
+false alarm,6752,Consultora de R&S ,0.985,description_words,red flag,3.104
+false alarm,6752,Consultora de R&S ,0.985,company_profile_words,red flag,0.972
+false alarm,6752,Consultora de R&S ,0.985,no_company_logo,red flag,0.432
+false alarm,6752,Consultora de R&S ,0.985,missing_company_profile,red flag,0.382
+false alarm,6752,Consultora de R&S ,0.985,experience,word,0.36
