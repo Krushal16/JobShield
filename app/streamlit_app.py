@@ -65,8 +65,9 @@ if submitted:
 
     if res["words_towards_fake"] or res["words_towards_real"]:
         c1, c2 = st.columns(2)
-        c1.markdown("**Words pushing towards FAKE**")
+        c1.markdown("**Pushing towards FAKE**")
         c1.write(", ".join(w for w, _ in res["words_towards_fake"]) or "–")
-        c2.markdown("**Words pushing towards REAL**")
+        c2.markdown("**Pushing towards REAL**")
         c2.write(", ".join(w for w, _ in res["words_towards_real"]) or "–")
-    st.caption("Scores come from models trained on 2012–2014 postings; new scam styles may be missed.")
+    st.caption("Reasons: word weights (Logistic Regression) or SHAP values (XGBoost). "
+               "Scores come from models trained on 2012–2014 postings; new scam styles such as WhatsApp or crypto offers may be missed.")

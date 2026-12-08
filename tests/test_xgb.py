@@ -51,4 +51,6 @@ def test_predict_posting_with_xgb(tmp_path):
                         has_company_logo=0, model_bundle=bundle)
     assert r["model"] == "xgb" and 0 <= r["probability_fake"] <= 1
     assert "Job title often used in scams" in r["red_flags"]
-    assert r["words_towards_fake"] == []            # word contributions are only for Logistic Regression
+    reasons = r["words_towards_fake"]                # XGBoost reasons come from SHAP values
+    assert reasons and all(v > 0 for _, v in reasons)
+    assert any("(red flag)" in name for name, _ in reasons)

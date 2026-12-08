@@ -13,10 +13,13 @@ from src.features.text_cleaning import preprocess
 from src.utils.config import load_config, project_path
 
 _CACHE = {}
+TUNED_XGB = "models/final/xgb_tuned.joblib"
 
 
 def load_model(path=None, model="baseline"):
     """Load (and cache) a model bundle: {'model': pipeline, 'threshold': float, 'kind': ..., 'metadata': dict}."""
+    if path is None and model == "xgb" and project_path(TUNED_XGB).exists():
+        path = TUNED_XGB                      # the tuned model (tune_xgb --save) replaces the Week 4 model
     path = project_path(path or load_config()["model_files"][model])
     if path not in _CACHE:
         if not path.exists():
@@ -65,10 +68,26 @@ def _word_contributions(pipe, cleaned_text, top_n):
     return fake, real
 
 
+def _shap_contributions(pipe, df, top_n):
+    """For XGBoost: the words and red flags that pushed THIS posting towards fake / real (SHAP values)."""
+    try:
+        from src.evaluation.explain_xgb import shap_values
+        sv, _, names, sources = shap_values(pipe, df)
+    except Exception:                         # explanations are optional – never break a prediction
+        return [], []
+    row = sv[0]
+    label = [f"{n} (red flag)" if s == "red flag" else n for n, s in zip(names, sources)]
+    order = np.argsort(row)
+    fake = [(label[i], round(float(row[i]), 3)) for i in order[::-1][:top_n] if round(float(row[i]), 3) > 0]
+    real = [(label[i], round(float(row[i]), 3)) for i in order[:top_n] if round(float(row[i]), 3) < 0]
+    return fake, real
+
+
 def predict_posting(title="", company_profile="", description="", requirements="", benefits="",
                     has_company_logo=1, telecommuting=0, has_questions=0, salary_range="",
                     model_bundle=None, model="baseline", top_n=5):
-    """Return the fake probability, label, risk level, red flags found and (for LR) the words behind it."""
+    """Return the fake probability, label, risk level, red flags found and the words / red flags behind it
+    (Logistic Regression: word weights; XGBoost: SHAP values)."""
     bundle = model_bundle or load_model(model=model)
     pipe, threshold = bundle["model"], bundle["threshold"]
     kind = bundle.get("kind") or bundle.get("metadata", {}).get("kind", "baseline")   # save_model stores it in metadata
@@ -77,7 +96,10 @@ def predict_posting(title="", company_profile="", description="", requirements="
     text_col = load_config()["text_column"]
     X = df if kind == "xgb" else df[text_col]
     prob = float(pipe.predict_proba(X)[0, 1])
-    fake_words, real_words = _word_contributions(pipe, df[text_col].iloc[0], top_n)
+    if kind == "xgb":
+        fake_words, real_words = _shap_contributions(pipe, df, top_n)
+    else:
+        fake_words, real_words = _word_contributions(pipe, df[text_col].iloc[0], top_n)
     return {
         "probability_fake": round(prob, 4),
         "label": "fraudulent" if prob >= threshold else "legitimate",
