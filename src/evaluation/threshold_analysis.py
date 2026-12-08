@@ -46,7 +46,12 @@ def threshold_table(y, p, thresholds=THRESHOLDS):
 
 def operating_point(y, p, min_recall=0.80):
     """Threshold with recall >= min_recall and the fewest false alarms (None if impossible)."""
-    ok = [r for r in (counts(y, p, t) for t in sorted(set(np.round(p, 4)))) if r["recall"] >= min_recall]
+    ok = []
+    for t in np.unique(np.asarray(p, dtype=float)):            # every score is a candidate threshold
+        r = counts(y, p, t)
+        if r["recall"] >= min_recall:
+            r["threshold_exact"] = float(t)                    # "threshold" is rounded for display only
+            ok.append(r)
     return min(ok, key=lambda r: (r["false_alarms"], -r["recall"])) if ok else None
 
 

@@ -31,3 +31,11 @@ def test_compare_misses_counts_overlap():
     r = compare_misses(y, a, 0.5, b, 0.5)
     assert (r["recovered_by_B"], r["new_misses_B"], r["missed_by_both"]) == (1, 0, 1)
     assert (r["false_alarms_A"], r["false_alarms_B"]) == (1, 0)
+
+
+def test_operating_point_exact_threshold_reproduces_its_counts():
+    y = np.array([1, 1, 1, 0, 0, 0])
+    p = np.array([0.99853, 0.99854, 0.9986, 0.001, 0.002, 0.003])   # rounding to 3 decimals would lose every scam
+    op = operating_point(y, p, min_recall=0.8)
+    again = counts(y, p, op["threshold_exact"])
+    assert (again["caught"], again["false_alarms"]) == (op["caught"], op["false_alarms"]) == (3, 0)
