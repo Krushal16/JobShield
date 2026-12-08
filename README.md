@@ -157,7 +157,24 @@ see research log entry 09.
 
 ### Final test-set results
 Model and threshold chosen on validation only (recall ≥ 0.80 with the fewest false alarms), then scored once on the test set
-(2,379 postings). *Paste the table from `results/experiments/final_results.md` here.*
+(2,379 postings, 107 fake).
+
+| Model | Threshold | Precision | Recall | F1 | PR-AUC | Caught | Missed | False alarms |
+|---|---|---|---|---|---|---|---|---|
+| TF-IDF + Logistic Regression | 0.527 | 0.781 | 0.832 | 0.805 | 0.889 | 89 | 18 | 25 |
+| **TF-IDF + red flags + XGBoost (final)** | 0.231 | **0.784** | **0.850** | **0.816** | **0.890** | **91** | **16** | 25 |
+
+The final model catches **91 of 107 scams (85%)** on unseen postings with 25 false alarms out of 2,272 real postings.
+Test scores are slightly higher than validation scores (no sign of overfitting).
+
+### Tuning and imbalance handling (validation)
+- **XGBoost tuning** (3-fold CV on PR-AUC): depth 6 / 400 trees is best (CV PR-AUC 0.832 ± 0.023), ahead of
+  depth 4 / 400 (0.819), depth 6 / 200 (0.812) and depth 4 / 200 (0.778) – the Week 4 settings were already the best.
+- **Imbalance:** without weighting, Logistic Regression at threshold 0.5 catches only 29 of 107 scams; class weights or
+  SMOTE fix this (87 and 84). Once the threshold is tuned, all methods are close: SMOTE gives the best Logistic Regression
+  (PR-AUC 0.845, F1 0.811, 6 false alarms); for XGBoost, no weighting (PR-AUC 0.857) is as good as scale_pos_weight (0.854).
+- **Explainability (SHAP):** 6 of the 20 most important features are red flags; the top ones are company-profile length,
+  no company logo, share of capital letters and missing company profile.
 
 ### Key findings
 - **Warning signs:** scam-style titles (8.1×), no company profile (7.9×) and no logo (7.1×) mark fake postings most strongly;

@@ -189,11 +189,15 @@ Newest entries at the bottom. Fill in "Related Git commit or Pull Request" with 
 **Model / method:** `tune_xgb --folds 3 --save`; `compare_imbalance`; `explain_xgb`; `final_evaluation` (threshold = recall ≥ 0.80 with fewest false alarms, chosen on validation); `evaluate_2026`.
 **Parameters:** XGBoost grid: depth 4/6 × trees 200/400, learning rate 0.1; seed 42.
 **Changes made:** Tuned model `models/final/xgb_tuned.joblib`; SHAP reasons shown in the app for XGBoost.
-**Results:** *Fill from the outputs: best CV setting and PR-AUC (mean ± std); imbalance table; SHAP red-flag share and top features; final test table (results/experiments/final_results.md); 2026 scores.*
-**Interpretation:** *Fill after the runs.*
-**Problems encountered:** *Fill after the runs (or "None").*
+**Results:**
+- Tuning (Diksha, 3-fold CV): depth 6 / 400 trees best, CV PR-AUC 0.832 ± 0.023 (depth 4/400: 0.819; 6/200: 0.812; 4/200: 0.778). Validation: PR-AUC 0.854, F1 0.796, 90 of 107 caught, 29 false alarms – identical to Arti's Week 4 run.
+- Imbalance (Arti, validation): LR no weighting at 0.5 catches 29/107 (recall 0.271); class weights 87/107; SMOTE 84/107. At F1-best thresholds: LR none F1 0.790, class weights 0.802, SMOTE 0.811 (PR-AUC 0.845, 6 false alarms). XGBoost no weighting PR-AUC 0.857 / F1 0.820 vs scale_pos_weight 0.854 / 0.796.
+- SHAP (Narinder): 6 of the top 20 features are red flags – company-profile length (#1), no company logo (#2), capital-letter share, missing company profile. Caught scam "Operating Room RN" driven by link tokens and "money"; missed scam "Front-End/JavaScript Engineer" pushed to real by tech words (web, SQL, user); false alarm "Consultora de R&S" is a Spanish posting with a very short description and no logo.
+- Final test set (Krushal, scored once, 2,379 postings, 107 fake; thresholds chosen on validation for recall ≥ 0.80): LR threshold 0.527 – P 0.781 / R 0.832 / F1 0.805 / PR-AUC 0.889, 89 caught, 25 false alarms. **Red flags + XGBoost (final)** threshold 0.231 – P 0.784 / R 0.850 / F1 0.816 / PR-AUC 0.890, 91 caught, 16 missed, 25 false alarms.
+**Interpretation:** Red flags + XGBoost is the final model: on unseen data it catches 2 more scams than Logistic Regression with the same false alarms, and its decisions can be explained with red flags. Imbalance handling matters mainly at the default 0.5 threshold; once the threshold is tuned, weighting and SMOTE give similar results. Test scores are slightly higher than validation, so there is no sign of overfitting.
+**Problems encountered:** The final evaluation ran on Krushal's laptop with the Week 4 model file, which has the same settings as the best tuned model (depth 6, 400 trees) but was trained on a different machine (validation PR-AUC 0.843 instead of 0.854, see entry 09). Non-English postings can be wrongly flagged.
 **Next step:** Final report and presentation.
-**Related Git commit or Pull Request:** *#…*
+**Related Git commit or Pull Request:** 04ecccc, 2e956f7 (Diksha); b477bad, c39687b (Narinder); c89043e, 2eb0512, 55a1c76 (Arti); 762d068, d490c00, 34eca9f, b6b558e (Krushal)
 
 ---
 
