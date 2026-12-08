@@ -146,6 +146,57 @@ Newest entries at the bottom. Fill in "Related Git commit or Pull Request" with 
 
 ---
 
+## Entry 09 – Week 9 – Check a Posting app and reproducibility across machines
+
+**Date:** 2026-11-27
+**Objective / research question:** Can a non-technical user check a posting? Does the pipeline give the same results on a second machine?
+**Hypothesis:** The app can reuse predict_posting(); with a fixed seed, results are identical on every machine.
+**Dataset and version:** EMSCAD validation split (2,379 postings, 107 fake).
+**Model / method:** Streamlit page `app/streamlit_app.py`; `python -m src.training.train_xgb` re-run on Krushal's laptop (XGBoost 3.4.1, same as Arti's).
+**Parameters:** As in `configs/config.yaml`.
+**Changes made:** Check a Posting page; fix in predict_posting() (model kind is read from the saved metadata, so XGBoost bundles predict correctly).
+**Results:** Logistic Regression identical on both machines (F1 0.802, 77 caught, 8 false alarms). Red flags + XGBoost: PR-AUC 0.854 / F1-best threshold 0.274 on Arti's laptop vs PR-AUC 0.843 / threshold 0.579 on Krushal's. A realistic legitimate posting scored Low risk (0.1%).
+**Interpretation:** Linear models are exactly reproducible; multi-threaded XGBoost training is close but not identical across machines, and the best threshold is unstable. Final comparisons use one reference machine and cross-validation mean ± std.
+**Problems encountered:** XGBoost training prints nothing for 10–30 minutes; an interrupted run looked like a crash.
+**Next step:** Tuning with cross-validation; SHAP explanations.
+**Related Git commit or Pull Request:** c5cc2ab, 5eb0a2d, 02ed726, 38300ea
+
+---
+
+## Entry 10 – Week 10 – Which warning signs mark fake postings (red-flag lift) and dataset drift
+
+**Date:** 2026-12-04
+**Objective / research question:** Which red flags separate fake from real postings, and are modern scam signs present in the training data? (RQ2, RQ3)
+**Hypothesis:** Missing company information is the strongest sign; messaging-app and crypto signs are rare in 2012–2014 data.
+**Dataset and version:** Training split (11,102 postings).
+**Model / method:** `red_flag_fraud_rates()` – fraud rate with vs without each flag, and lift (ratio).
+**Parameters:** Minimum 30 postings per flag group (`red_flags.min_group_size`).
+**Changes made:** None (analysis of `results/experiments/red_flag_fraud_rates.csv`).
+**Results:** Scam-style title 32.3% fake vs 4.0% (8.1×); no company profile 15.3% vs 1.9% (7.9×); no logo 14.4% vs 2.0% (7.1×); easy-money wording 3.4×; phone numbers 3.0×; fees/deposits/cheques 2.4×. Urgent wording, exclamation marks and personal-detail requests ≈ 0.9× (no signal). Messaging-app contact: 208 postings, 0 fake; cryptocurrency: 9 postings.
+**Interpretation:** Missing company information and scam-style titles carry most of the signal. Modern scam signs (WhatsApp/Telegram, crypto) cannot be learned from this data – a direct cause of dataset drift.
+**Problems encountered:** None.
+**Next step:** Measure drift on the 2026 test set.
+**Related Git commit or Pull Request:** 3ed01e5
+
+---
+
+## Entry 11 – Week 11 – Tuning, imbalance handling, SHAP and the final test-set evaluation
+
+**Date:** 2026-12-08
+**Objective / research question:** Final model choice and its performance on unseen data; why the model decides as it does (RQ1, RQ4); drift on 2026 postings (RQ3).
+**Hypothesis:** Tuned red flags + XGBoost keeps the best PR-AUC on the test set; red flags rank among the top SHAP features; performance drops on 2026 postings.
+**Dataset and version:** Training (CV), validation (choice), test (scored once, 2,379 postings), 2026 set.
+**Model / method:** `tune_xgb --folds 3 --save`; `compare_imbalance`; `explain_xgb`; `final_evaluation` (threshold = recall ≥ 0.80 with fewest false alarms, chosen on validation); `evaluate_2026`.
+**Parameters:** XGBoost grid: depth 4/6 × trees 200/400, learning rate 0.1; seed 42.
+**Changes made:** Tuned model `models/final/xgb_tuned.joblib`; SHAP reasons shown in the app for XGBoost.
+**Results:** *Fill from the outputs: best CV setting and PR-AUC (mean ± std); imbalance table; SHAP red-flag share and top features; final test table (results/experiments/final_results.md); 2026 scores.*
+**Interpretation:** *Fill after the runs.*
+**Problems encountered:** *Fill after the runs (or "None").*
+**Next step:** Final report and presentation.
+**Related Git commit or Pull Request:** *#…*
+
+---
+
 <!-- Template for new entries
 ## Entry NN – Week N – Title
 **Date:**
