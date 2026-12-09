@@ -21,7 +21,8 @@ HIRING = re.compile(r"\[\s*hiring\s*\]", re.I)
 
 
 def _post(title, text, url, created):
-    return {"title": HIRING.sub("", title).strip(" -–:"), "text": text[:4000], "url": url, "created": created}
+    title = re.sub(r"^\s*title\s+", "", HIRING.sub("", title), flags=re.I).strip(" -–:")
+    return {"title": title, "text": text[:4000], "url": url, "created": created}
 
 
 def _from_json(timeout):
@@ -95,9 +96,24 @@ def load_snapshot():
     return pd.read_csv(path) if path.exists() else pd.DataFrame()
 
 
+def load_posts_file(path):
+    """Posts saved as JSON (title, text, url, created) – used when Reddit refuses direct requests."""
+    import json
+    with open(path, encoding="utf-8") as f:
+        return [_post(p["title"], p.get("text", ""), p.get("url", ""), p.get("created", "")) for p in json.load(f)]
+
+
 def main():
-    posts = fetch_posts()
-    print(f"Fetched {len(posts)} [Hiring] posts from r/forhire")
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--from-file", help="score posts from a saved JSON file instead of fetching Reddit")
+    args = ap.parse_args()
+    if args.from_file:
+        posts = load_posts_file(args.from_file)
+        print(f"Loaded {len(posts)} [Hiring] posts from {args.from_file}")
+    else:
+        posts = fetch_posts()
+        print(f"Fetched {len(posts)} [Hiring] posts from r/forhire")
     df = score_posts(posts)
     print(df[["created", "risk_level", "probability_fake", "title"]].to_string(index=False, max_colwidth=60))
     print("Saved", save_snapshot(df))
