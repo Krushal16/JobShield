@@ -1,0 +1,29 @@
+id,title,source,label,prob_baseline,pred_baseline,prob_xgb,pred_xgb,red_flags_found
+JS26-001,Personal Assistant (Work From Home) – data entry and bookkeeping,BBB Scam Tracker,1,0.7847,1,0.6426,1,No company profile; No company logo; Remote / work-from-home job; Easy-money / no-experience language: work from home; Job title often used in scams
+JS26-002,Remote Quality Control Inspector,BBB Scam Tracker,1,0.5375,0,0.8322,1,"No company profile; No company logo; Remote / work-from-home job; Mentions fees, deposits or cheques: deposit, western union; Urgent hiring language: apply now"
+JS26-003,Remote job – part-time or full-time (simple tasks),BBB Scam Tracker,1,0.5605,0,0.6221,1,No company profile; No company logo; Remote / work-from-home job
+JS26-004,Help Desk Technician / CSR / Data Entry (remote),BBB Scam Tracker,1,0.5768,0,0.9191,1,No company profile; No company logo; Remote / work-from-home job; Job title often used in scams
+JS26-005,ECom Ward agent (improve product sales data),BBB Scam Tracker,1,0.4358,0,0.5881,1,No company profile; No company logo; Remote / work-from-home job
+JS26-006,"Support Students, Work Flexibly – Remote Role Available",University of Vermont Phishbowl,1,0.3143,0,0.1432,0,No company profile; No company logo; Remote / work-from-home job; Contains e-mail addresses
+JS26-007,NEED A JOB? Paid internship,University of Vermont Phishbowl,1,0.2793,0,0.0203,0,"No company profile; No company logo; Remote / work-from-home job; Easy-money / no-experience language: per week, weekly pay; Contains e-mail addresses"
+JS26-008,Virtual Administrative Support Intern — Remote (Paid),UCLA Information Security Office,1,0.6129,0,0.3126,1,No company profile; No company logo; Remote / work-from-home job; Easy-money / no-experience language: per week
+JS26-009,Remote Research Associate (equipment purchase step),UCLA Information Security Office,1,0.3331,0,0.0302,0,No company profile; No company logo; No salary given; Remote / work-from-home job
+JS26-010,Research Assistant – online data collection project,Washington and Lee University ITS News,1,0.544,0,0.9285,1,No company profile; No company logo; Remote / work-from-home job; Easy-money / no-experience language: per week
+JS26-011,data entry clerk,job board / employer site,0,0.3973,0,0.0576,0,Job title often used in scams
+JS26-012,data entry clerk,job board / employer site,0,0.8109,1,0.0599,0,Job title often used in scams
+JS26-013,data entry clerk,job board / employer site,0,0.6284,0,0.0668,0,Job title often used in scams
+JS26-014,administrative assistant - office,job board / employer site,0,0.6346,0,0.3141,1,Job title often used in scams
+JS26-015,administrative assistant - medical,job board / employer site,0,0.5867,0,0.0394,0,Job title often used in scams
+JS26-016,receptionist,job board / employer site,0,0.5006,0,0.0635,0,
+JS26-017,warehouse associate,job board / employer site,0,0.4897,0,0.5514,1,
+JS26-018,warehouse associate,job board / employer site,0,0.2203,0,0.0035,0,
+JS26-019,quality control technician,job board / employer site,0,0.4486,0,0.0544,0,
+JS26-020,bookkeeper,job board / employer site,0,0.4093,0,0.0147,0,
+JS26-021,accounting bookkeeper,job board / employer site,0,0.3589,0,0.0099,0,
+JS26-022,software developer,job board / employer site,0,0.1056,0,0.0008,0,
+JS26-023,software developer,job board / employer site,0,0.1197,0,0.0004,0,Remote / work-from-home job
+JS26-024,lighting fixture sales representative - wholesale,job board / employer site,0,0.1937,0,0.0007,0,
+JS26-025,software sales representative,job board / employer site,0,0.1827,0,0.0023,0,
+JS26-026,customer service representative - call centre,job board / employer site,0,0.5285,0,0.3521,1,Job title often used in scams
+JS26-027,customer service agent,job board / employer site,0,0.3879,0,0.1082,0,
+JS26-028,customer service supervisor - retail,job board / employer site,0,0.5468,0,0.088,0,
