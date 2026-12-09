@@ -13,28 +13,63 @@ import pandas as pd
 from src.inference.predict import load_model, predict_posting
 from src.utils.config import project_path
 
-URL = "https://www.reddit.com/r/forhire/new.json?limit=100"
+URLS = ["https://www.reddit.com/r/forhire/new.json?limit=100", "https://old.reddit.com/r/forhire/new.json?limit=100"]
+RSS_URL = "https://www.reddit.com/r/forhire/new/.rss?limit=100"
 SNAPSHOT = "results/experiments/live_feed_snapshot.csv"
 HEADERS = {"User-Agent": "JobShield/1.0 (AML-3403 student capstone; contact via GitHub Krushal16/JobShield)"}
+HIRING = re.compile(r"\[\s*hiring\s*\]", re.I)
+
+
+def _post(title, text, url, created):
+    return {"title": HIRING.sub("", title).strip(" -–:"), "text": text[:4000], "url": url, "created": created}
+
+
+def _from_json(timeout):
+    import requests
+    last = None
+    for url in URLS:
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=timeout)
+            r.raise_for_status()
+            out = []
+            for child in r.json().get("data", {}).get("children", []):
+                d = child.get("data", {})
+                if HIRING.search(d.get("title", "")):
+                    out.append(_post(d.get("title", ""), d.get("selftext", ""), "https://www.reddit.com" + d.get("permalink", ""),
+                                     datetime.fromtimestamp(d.get("created_utc", 0), tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")))
+            return out
+        except Exception as e:          # try the next address
+            last = e
+    raise last
+
+
+def _from_rss(timeout):
+    """Reddit's Atom feed – often still answers when the JSON listing is refused."""
+    import html
+    import xml.etree.ElementTree as ET
+    import requests
+    r = requests.get(RSS_URL, headers=HEADERS, timeout=timeout)
+    r.raise_for_status()
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    out = []
+    for e in ET.fromstring(r.content).findall("a:entry", ns):
+        title = e.findtext("a:title", "", ns)
+        if not HIRING.search(title):
+            continue
+        body = html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(e.findtext("a:content", "", ns))))
+        body = re.sub(r"submitted by .*$", "", re.sub(r"\s+", " ", body)).strip()
+        link = e.find("a:link", ns)
+        out.append(_post(title, body, link.get("href") if link is not None else "", e.findtext("a:updated", "", ns)[:16].replace("T", " ") + " UTC"))
+    return out
 
 
 def fetch_posts(limit=25, timeout=15):
-    """Return a list of dicts (title, text, url, created) for [Hiring] posts, newest first."""
-    import requests
-    r = requests.get(URL, headers=HEADERS, timeout=timeout)
-    r.raise_for_status()
-    posts = []
-    for child in r.json().get("data", {}).get("children", []):
-        d = child.get("data", {})
-        title = d.get("title", "")
-        if not re.search(r"\[\s*hiring\s*\]", title, re.I):
-            continue
-        posts.append({"title": re.sub(r"\[\s*hiring\s*\]\s*", "", title, flags=re.I).strip(),
-                      "text": d.get("selftext", "")[:4000], "url": "https://www.reddit.com" + d.get("permalink", ""),
-                      "created": datetime.fromtimestamp(d.get("created_utc", 0), tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")})
-        if len(posts) >= limit:
-            break
-    return posts
+    """Return a list of dicts (title, text, url, created) for [Hiring] posts, newest first (JSON, then RSS)."""
+    try:
+        posts = _from_json(timeout)
+    except Exception:
+        posts = _from_rss(timeout)
+    return posts[:limit]
 
 
 def score_posts(posts, model="xgb"):
