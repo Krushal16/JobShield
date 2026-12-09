@@ -201,6 +201,59 @@ Newest entries at the bottom. Fill in "Related Git commit or Pull Request" with 
 
 ---
 
+## Entry 12 – Week 11 – Dataset drift: 2026 test set
+
+**Date:** 2026-12-08
+**Objective / research question:** Do models trained on 2012–2014 postings detect scams reported in 2025–2026 (RQ3)?
+**Hypothesis:** Recall drops on 2026 postings, more for the word-only model than for red flags + XGBoost.
+**Dataset and version:** `data/external/2026_test_set.csv` – 28 postings that two team members agreed on: 10 verbatim 2025–2026 scams (BBB Scam Tracker, University of Vermont, UCLA, Washington and Lee University) and 18 open December 2026 Canadian Job Bank / employer postings for the job types scammers imitate.
+**Model / method:** `python -m src.evaluation.evaluate_2026` – saved models and validation thresholds applied unchanged; postings converted with the app's `posting_frame`.
+**Parameters:** LR threshold 0.527, XGBoost threshold 0.231.
+**Changes made:** `results/experiments/2026_predictions.csv`.
+**Results:**
+- TF-IDF + Logistic Regression: 1 of 10 scams caught (recall 0.10, EMSCAD test 0.832), 1 false alarm of 18.
+- Red flags + XGBoost: 7 of 10 caught (recall 0.70, EMSCAD test 0.850), 3 false alarms (office administrative assistant, warehouse associate, call-centre customer service representative).
+**Interpretation:** Clear drift. Missed scams use e-mail "paid internships", equipment cheques and friendly remote-support wording; messaging-app, task-pay and crypto signs are almost absent from EMSCAD. Red flags that still work (no company profile, no logo, remote) keep XGBoost far ahead of the word-only model.
+**Problems encountered:** Only 28 verifiable postings instead of the planned ~200, so 95% intervals are wide (XGBoost recall 0.40–0.89).
+**Next step:** Compare DistilBERT on the same postings (entry 13).
+**Related Git commit or Pull Request:** 2480c3e
+
+---
+
+## Entry 13 – Week 11 – DistilBERT fine-tuning and LIME
+
+**Date:** 2026-12-09
+**Objective / research question:** Does a transformer beat the classical models (RQ1), and can its decisions be explained (RQ4)?
+**Hypothesis:** DistilBERT matches or beats XGBoost on EMSCAD; LIME shows which words drive its predictions.
+**Dataset and version:** Same split as all models (seed 42, rebuilt in Colab with `python -m src.data.make_dataset`), `text_bert` column; 2026 set.
+**Model / method:** `python -m src.training.train_distilbert` in `notebooks/05_distilbert_lime.ipynb` (Google Colab, T4 GPU). distilbert-base-uncased, weighted cross-entropy, best epoch by validation PR-AUC; threshold chosen on validation (recall ≥ 0.80, fewest false alarms); test scored once; LIME (400 samples) on a caught scam, a missed scam and a false alarm.
+**Parameters:** max 256 tokens, 3 epochs, batch 16, AdamW lr 2e-5, weight decay 0.01, 10% warm-up, fp16.
+**Changes made:** `results/experiments/distilbert_results.csv`, `distilbert_training_history.csv`, `distilbert_2026_predictions.csv`, `lime_examples.csv`; figures 19 and 20.
+**Results:**
+- Training: epoch 1/2/3 validation PR-AUC 0.791 / 0.845 / 0.851 (training-sample PR-AUC 0.910 / 0.978 / 0.988); epoch 3 kept; 1.8 minutes per epoch.
+- Validation (threshold 0.046): P 0.713 / R 0.813 / F1 0.760 / PR-AUC 0.851, 87 caught, 35 false alarms.
+- **Test (scored once):** P 0.827 / R 0.850 / F1 **0.839** / PR-AUC **0.906**, 91 caught, 16 missed, 19 false alarms.
+- 2026 postings: 5 of 10 scams caught, 7 false alarms of 18 (all three data-entry clerk postings, an office administrative assistant, a receptionist, a bookkeeper).
+- LIME: caught scam "Electrical Technician III" – "000", "first", "only", "high"; missed scam "Software Design Engineer" – "job", "not", "platform" push to real; false alarm "Sales professionals / Money motivated" – "apply", "Money".
+**Interpretation:** DistilBERT is the best model on EMSCAD (same 91 scams, 6 fewer false alarms than XGBoost), but it generalises worse to 2026 postings and its large training–validation gap suggests it memorises EMSCAD wording and job titles. Red flags + XGBoost stays the deployed model (better on 2026, CPU-only, readable reasons). LIME explanations are spread over common words and are less useful to a job seeker than red flags.
+**Problems encountered:** The classical models retrained in Colab for figure 19 gave XGBoost PR-AUC 0.901 instead of 0.890 (multi-threaded XGBoost is not bit-identical across machines, entry 09); the reference results use the saved model.
+**Next step:** Final report, presentation and deployment.
+**Related Git commit or Pull Request:** experiment/distilbert merge
+
+---
+
+## Entry 14 – Week 11 – Live Feed, Model Insights and deployment
+
+**Date:** 2026-12-09
+**Objective / research question:** Complete the proposed three-page application and deploy it.
+**Model / method:** Streamlit multipage app; Live Feed reads the newest r/forhire [Hiring] posts (Reddit JSON listing, RSS fallback, saved snapshot when Reddit refuses cloud servers) and scores them with red flags + XGBoost; Model Insights reads the result files.
+**Changes made:** `app/pages/1_Live_Feed.py`, `app/pages/2_Model_Insights.py`, `src/inference/live_feed.py`, `app/requirements.txt` (pinned to the training versions, Python 3.13), saved models committed with `git add -f`.
+**Results:** Deployed on Streamlit Community Cloud: https://jobshield-le49gzqwc393qo6yl6l6sn.streamlit.app/
+**Problems encountered:** Reddit returns HTTP errors to Streamlit Cloud servers, so the Live Feed on the deployed app shows the snapshot created locally.
+**Related Git commit or Pull Request:** feature/app-pages merge
+
+---
+
 <!-- Template for new entries
 ## Entry NN – Week N – Title
 **Date:**
