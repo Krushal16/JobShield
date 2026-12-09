@@ -1,0 +1,29 @@
+id,title,label,prob_distilbert,pred_distilbert
+JS26-001,Personal Assistant (Work From Home) – data entry and bookkeeping,1,0.9832,1
+JS26-002,Remote Quality Control Inspector,1,0.0035,0
+JS26-003,Remote job – part-time or full-time (simple tasks),1,0.9094,1
+JS26-004,Help Desk Technician / CSR / Data Entry (remote),1,0.9825,1
+JS26-005,ECom Ward agent (improve product sales data),1,0.0009,0
+JS26-006,"Support Students, Work Flexibly – Remote Role Available",1,0.0016,0
+JS26-007,NEED A JOB? Paid internship,1,0.2513,1
+JS26-008,Virtual Administrative Support Intern — Remote (Paid),1,0.0043,0
+JS26-009,Remote Research Associate (equipment purchase step),1,0.9965,1
+JS26-010,Research Assistant – online data collection project,1,0.0377,0
+JS26-011,data entry clerk,0,0.9984,1
+JS26-012,data entry clerk,0,0.9979,1
+JS26-013,data entry clerk,0,0.9989,1
+JS26-014,administrative assistant - office,0,0.9868,1
+JS26-015,administrative assistant - medical,0,0.3774,1
+JS26-016,receptionist,0,0.9334,1
+JS26-017,warehouse associate,0,0.0016,0
+JS26-018,warehouse associate,0,0.0018,0
+JS26-019,quality control technician,0,0.0041,0
+JS26-020,bookkeeper,0,0.0068,0
+JS26-021,accounting bookkeeper,0,0.9934,1
+JS26-022,software developer,0,0.0018,0
+JS26-023,software developer,0,0.0011,0
+JS26-024,lighting fixture sales representative - wholesale,0,0.0023,0
+JS26-025,software sales representative,0,0.0016,0
+JS26-026,customer service representative - call centre,0,0.0039,0
+JS26-027,customer service agent,0,0.0254,0
+JS26-028,customer service supervisor - retail,0,0.0038,0
