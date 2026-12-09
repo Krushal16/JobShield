@@ -1,0 +1,25 @@
+example,job_id,title,prob_fake,word,weight
+caught scam,6878,Electrical Technician III,0.999,000,0.0543
+caught scam,6878,Electrical Technician III,0.999,first,0.0412
+caught scam,6878,Electrical Technician III,0.999,only,0.0324
+caught scam,6878,Electrical Technician III,0.999,high,0.0261
+caught scam,6878,Electrical Technician III,0.999,by,0.0196
+caught scam,6878,Electrical Technician III,0.999,provide,0.0096
+caught scam,6878,Electrical Technician III,0.999,System,0.0058
+caught scam,6878,Electrical Technician III,0.999,about,0.0002
+missed scam,5673,Software Design Engineer,0.001,apply,0.0546
+missed scam,5673,Software Design Engineer,0.001,job,-0.0536
+missed scam,5673,Software Design Engineer,0.001,not,-0.0519
+missed scam,5673,Software Design Engineer,0.001,Jason,0.0077
+missed scam,5673,Software Design Engineer,0.001,platform,-0.0075
+missed scam,5673,Software Design Engineer,0.001,T,0.0044
+missed scam,5673,Software Design Engineer,0.001,lifecycle,-0.0035
+missed scam,5673,Software Design Engineer,0.001,development,0.0018
+false alarm,17065,Sales professionals/Money motivated/Passion for internationa,0.999,apply,0.1792
+false alarm,17065,Sales professionals/Money motivated/Passion for internationa,0.999,Passion,-0.1621
+false alarm,17065,Sales professionals/Money motivated/Passion for internationa,0.999,Money,0.1398
+false alarm,17065,Sales professionals/Money motivated/Passion for internationa,0.999,High,0.0438
+false alarm,17065,Sales professionals/Money motivated/Passion for internationa,0.999,applicants,0.0417
+false alarm,17065,Sales professionals/Money motivated/Passion for internationa,0.999,be,0.0413
+false alarm,17065,Sales professionals/Money motivated/Passion for internationa,0.999,Sale,0.017
+false alarm,17065,Sales professionals/Money motivated/Passion for internationa,0.999,house,0.0005
